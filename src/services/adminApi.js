@@ -19,7 +19,7 @@ function request(endpoint, method = 'GET', { params, query, body, signal, authen
 export const adminApi = {
   async login(credentials) {
     const result = await request('login', 'POST', { body: credentials, authenticated: false })
-    if (result?.accessToken) setAccessToken(result.accessToken)
+    if (result?.token) setAccessToken(result.token)
     return result
   },
   async logout() {
@@ -31,7 +31,7 @@ export const adminApi = {
     if (!admin || typeof admin !== 'object' || typeof admin.id !== 'string' || typeof admin.role !== 'string') {
       throw new ApiError('Current-admin response must include an admin id and role.', { code: 'INVALID_RESPONSE' })
     }
-    return admin
+    return { ...admin, name: admin.display_name || admin.name || admin.email }
   },
   refreshSession: (body) => request('refresh', 'POST', { body, authenticated: false }),
   async dashboard(query, options = {}) {
@@ -43,13 +43,28 @@ export const adminApi = {
   },
 
   async users(query, options = {}) {
-    const result = await request('users', 'GET', { ...options, query })
-    const items = Array.isArray(result) ? result : result?.items
-    if (!Array.isArray(items) || items.some((user) => !user || typeof user.id !== 'string' || typeof user.name !== 'string' || typeof user.email !== 'string')) {
-      throw new ApiError('User list response must contain items with id, name, and email.', { code: 'INVALID_RESPONSE' })
+    const { pageSize, ...filters } = query || {}
+    const result = await request('users', 'GET', { ...options, query: { ...filters, limit: pageSize || 25 } })
+    if (!Array.isArray(result?.users) || result.users.some((user) => !user || typeof user.user_id !== 'string')) {
+      throw new ApiError('User list response must contain a users array with user_id values.', { code: 'INVALID_RESPONSE' })
     }
-    return Array.isArray(result) ? items : { ...result, items }
+    return {
+      items: result.users.map((user) => ({
+        ...user,
+        id: user.user_id,
+        name: user.display_name || user.user_id,
+        email: user.user_id,
+        status: user.subscription_status || 'No subscription',
+      })),
+      page: result.page,
+      limit: result.limit,
+      total: result.total,
+    }
   },
+  subscriptions: (query, options = {}) => request('subscriptions', 'GET', { ...options, query }),
+  coinPurchases: (query, options = {}) => request('coinPurchases', 'GET', { ...options, query }),
+  userSubscription: (userId, options = {}) => request('userSubscription', 'GET', { ...options, params: { userId } }),
+  userCoinPurchases: (userId, options = {}) => request('userCoinPurchases', 'GET', { ...options, params: { userId } }),
   user: (id, options = {}) => request('userDetail', 'GET', { ...options, params: { id } }),
   updateUser: (id, body) => request('userDetail', 'PATCH', { params: { id }, body }),
   deleteUser: (id) => request('userDetail', 'DELETE', { params: { id } }),

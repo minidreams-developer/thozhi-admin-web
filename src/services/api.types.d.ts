@@ -1,4 +1,4 @@
-export type AdminRole = 'super_admin' | 'moderator' | 'support_admin' | 'content_manager' | 'view_only' | string
+export type AdminRole = 'super_admin' | 'admin' | 'moderator' | 'support' | string
 export type UserStatus = 'active' | 'inactive' | 'pending' | 'suspended' | 'blocked'
 export type ContentStatus = 'draft' | 'pending' | 'published' | 'rejected' | 'hidden'
 export type ReportStatus = 'pending' | 'investigating' | 'resolved' | 'dismissed'
@@ -13,10 +13,12 @@ export interface Page<T> {
 
 export interface AdminProfile {
   id: string
-  name: string
+  name?: string
+  display_name?: string
   email: string
   role: AdminRole
-  permissions: string[]
+  status?: 'active' | 'disabled'
+  last_login_at?: string | null
 }
 
 export interface AdminLoginRequest {
@@ -26,10 +28,44 @@ export interface AdminLoginRequest {
 }
 
 export interface AdminLoginResponse {
+  token?: string
   accessToken?: string
-  refreshToken?: string
-  expiresAt?: string
+  expires_in?: number
   admin: AdminProfile
+}
+
+export interface WorkerAdminUser {
+  user_id: string
+  display_name: string | null
+  date_of_birth: string | null
+  balance: number | null
+  subscription_status: string | null
+  premium_access: number | null
+  last_payment_at: string | null
+}
+
+export interface WorkerSubscription {
+  id: string
+  user_id: string
+  razorpay_subscription_id: string
+  plan_id: string
+  status: string
+  current_end?: string | null
+  current_period_ends_at?: string | null
+  premium_access?: number
+  last_payment_status?: string | null
+}
+
+export interface WorkerCoinPurchase {
+  id: string
+  user_id: string
+  payment_reference: string
+  amount: number
+  currency: string
+  coins: number
+  status: string
+  created_at: string
+  paid_at?: string | null
 }
 
 export interface AdminUser {

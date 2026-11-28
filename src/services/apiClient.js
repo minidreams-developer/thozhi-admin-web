@@ -13,39 +13,11 @@ export class ApiError extends Error {
 }
 
 export const API_ENDPOINTS = {
-  login: import.meta.env.VITE_API_ADMIN_LOGIN,
-  logout: import.meta.env.VITE_API_ADMIN_LOGOUT,
-  me: import.meta.env.VITE_API_ADMIN_ME,
-  refresh: import.meta.env.VITE_API_ADMIN_REFRESH,
-  dashboard: import.meta.env.VITE_API_ADMIN_DASHBOARD,
-  users: import.meta.env.VITE_API_ADMIN_USERS,
-  userDetail: import.meta.env.VITE_API_ADMIN_USER_DETAIL,
-  userActivity: import.meta.env.VITE_API_ADMIN_USER_ACTIVITY,
-  userStatus: import.meta.env.VITE_API_ADMIN_USER_STATUS,
-  userRole: import.meta.env.VITE_API_ADMIN_USER_ROLE,
-  userPasswordReset: import.meta.env.VITE_API_ADMIN_USER_PASSWORD_RESET,
-  verificationRequests: import.meta.env.VITE_API_ADMIN_VERIFICATION_REQUESTS,
-  verificationDetail: import.meta.env.VITE_API_ADMIN_VERIFICATION_DETAIL,
-  verificationReview: import.meta.env.VITE_API_ADMIN_VERIFICATION_REVIEW,
-  content: import.meta.env.VITE_API_ADMIN_CONTENT,
-  contentDetail: import.meta.env.VITE_API_ADMIN_CONTENT_DETAIL,
-  contentReview: import.meta.env.VITE_API_ADMIN_CONTENT_REVIEW,
-  contentFeature: import.meta.env.VITE_API_ADMIN_CONTENT_FEATURE,
-  categories: import.meta.env.VITE_API_ADMIN_CATEGORIES,
-  tags: import.meta.env.VITE_API_ADMIN_TAGS,
-  reports: import.meta.env.VITE_API_ADMIN_REPORTS,
-  reportDetail: import.meta.env.VITE_API_ADMIN_REPORT_DETAIL,
-  reportNotes: import.meta.env.VITE_API_ADMIN_REPORT_NOTES,
-  notifications: import.meta.env.VITE_API_ADMIN_NOTIFICATIONS,
-  notificationTemplates: import.meta.env.VITE_API_ADMIN_NOTIFICATION_TEMPLATES,
-  analytics: import.meta.env.VITE_API_ADMIN_ANALYTICS,
-  roles: import.meta.env.VITE_API_ADMIN_ROLES,
-  currentPermissions: import.meta.env.VITE_API_ADMIN_PERMISSIONS,
-  auditLogs: import.meta.env.VITE_API_ADMIN_AUDIT_LOGS,
-  settings: import.meta.env.VITE_API_ADMIN_SETTINGS,
-  profile: import.meta.env.VITE_API_ADMIN_PROFILE,
-  password: import.meta.env.VITE_API_ADMIN_PASSWORD,
-  passwordReset: import.meta.env.VITE_API_ADMIN_PASSWORD_RESET,
+  login: '/admin/auth/login', logout: '/admin/auth/logout', me: '/admin/auth/me',
+  verify: '/admin/auth/verify', profile: '/admin/auth/me', users: '/admin/users',
+  subscriptions: '/admin/subscriptions', coinPurchases: '/admin/coin-purchases',
+  userSubscription: '/admin/users/:userId/subscription',
+  userCoinPurchases: '/admin/users/:userId/coin-purchases',
 }
 
 export function getAccessToken() {
@@ -90,7 +62,7 @@ export async function apiRequest({ endpoint, endpointPath, method = 'GET', body,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal,
-      credentials: 'include',
+      credentials: 'omit',
     })
   } catch (error) {
     if (error?.name === 'AbortError') throw error

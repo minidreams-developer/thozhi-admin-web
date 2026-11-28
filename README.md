@@ -1,12 +1,11 @@
 # Thozli Admin
 
-Responsive React 19 + Vite admin frontend. API integration status, environment setup, expected route contracts, and missing backend work are documented in [API_INTEGRATION.md](./API_INTEGRATION.md).
+Responsive React 19 + Vite admin frontend. Cloudflare Worker API routes, setup, and remaining backend gaps are documented in [API_INTEGRATION.md](./API_INTEGRATION.md).
 
 ## Run locally
 
 ```bash
 cp .env.example .env.local
-# Fill in the API base URL and only the route paths confirmed by the backend team.
 npm install
 npm run dev
 ```
