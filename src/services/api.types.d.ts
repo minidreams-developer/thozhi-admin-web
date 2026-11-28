@@ -49,6 +49,12 @@ export interface WorkerSubscription {
   user_id: string
   razorpay_subscription_id: string
   plan_id: string
+  first_day_inr?: number | null
+  monthly_inr?: number | null
+  authorization_payment_id?: string | null
+  last_payment_amount?: number | null
+  last_payment_at?: string | null
+  last_payment_status?: string | null
   status: string
   current_end?: string | null
   current_period_ends_at?: string | null

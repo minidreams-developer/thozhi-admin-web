@@ -70,7 +70,8 @@ const nav = [
 const manageNav = [
   { label: "Roles & Permissions", icon: "♧" },
   { label: "Audit Logs", icon: "◷" },
-  { label: "Payments", icon: "＄" },
+  { label: "Coin purchases", icon: "◉" },
+  { label: "Subscriptions", icon: "↻" },
   { label: "Settings", icon: "⚙" },
 ];
 const activities = [
@@ -300,7 +301,7 @@ function App() {
       : active;
   const canAccess = (label) =>
     auth.status === "demo" ||
-    ["Dashboard", "Users", "Payments"].includes(label);
+    ["Dashboard", "Users", "Payments", "Coin purchases", "Subscriptions"].includes(label);
   const recentActivity =
     dashboardData?.recentActivity?.map((entry, index) => ({
       title: entry.actor,
@@ -1071,7 +1072,10 @@ function AdminSection({ active, notify, users }) {
   const [usersPage, setUsersPage] = useState(1);
   const [usersPageSize, setUsersPageSize] = useState(25);
   const [usersTotal, setUsersTotal] = useState(0);
-  const [financeKind, setFinanceKind] = useState("purchases");
+  const displayedFinanceKind =
+    active === "Subscriptions"
+      ? "subscriptions"
+      : "purchases";
   const [financeRows, setFinanceRows] = useState([]);
   const [financeLoading, setFinanceLoading] = useState(false);
   const [financeError, setFinanceError] = useState("");
@@ -1264,10 +1268,12 @@ function AdminSection({ active, notify, users }) {
   }, [active, search, usersPage, usersPageSize, usersRefreshKey]);
 
   useEffect(() => {
-    if (active !== "Payments") return undefined;
+    if (!["Payments", "Coin purchases", "Subscriptions"].includes(active))
+      return undefined;
+    const selectedFinanceKind = displayedFinanceKind;
     const controller = new AbortController();
     const load =
-      financeKind === "subscriptions"
+      selectedFinanceKind === "subscriptions"
         ? adminApi.subscriptions
         : adminApi.coinPurchases;
     const timer = window.setTimeout(() => {
@@ -1275,8 +1281,14 @@ function AdminSection({ active, notify, users }) {
       setFinanceError("");
       load({}, { signal: controller.signal })
         .then((result) => {
+          if (selectedFinanceKind === "subscriptions") {
+            console.log(
+              "[Thozli API] GET /admin/subscriptions response:",
+              result,
+            );
+          }
           const rows =
-            financeKind === "subscriptions"
+            selectedFinanceKind === "subscriptions"
               ? result?.subscriptions
               : result?.purchases;
           if (!Array.isArray(rows))
@@ -1296,7 +1308,7 @@ function AdminSection({ active, notify, users }) {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [active, financeKind, financeRefreshKey]);
+  }, [active, displayedFinanceKind, financeRefreshKey]);
 
   useEffect(() => {
     if (!userHistory) return undefined;
@@ -1442,15 +1454,23 @@ function AdminSection({ active, notify, users }) {
   );
   const usersCount = liveUsers ? usersTotal : filteredDemoUsers.length;
   const financeTableRows = (
-    financeKind === "subscriptions"
+    displayedFinanceKind === "subscriptions"
       ? filteredFinanceRows.map((row) => [
           row.user_id,
           row.razorpay_subscription_id || row.id,
           row.plan_id,
+          row.first_day_inr == null
+            ? "—"
+            : `₹${Number(row.first_day_inr).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`,
+          row.authorization_payment_id ? "PAID" : "—",
+          row.monthly_inr == null
+            ? "—"
+            : `₹${Number(row.monthly_inr).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`,
+          row.last_payment_status || "—",
           row.status,
           row.premium_access ? "Yes" : "No",
           row.current_period_ends_at || row.current_end || "—",
-          row.last_payment_status || "—",
+          row.last_payment_at || "—",
         ])
       : filteredFinanceRows.map((row) => [
           row.user_id,
@@ -2111,29 +2131,9 @@ function AdminSection({ active, notify, users }) {
           </div>
         </>
       )}
-      {active === "Payments" && (
+      {["Payments", "Coin purchases", "Subscriptions"].includes(active) && (
         <>
           <div className="workspace-filters">
-            <div className="segmented">
-              <button
-                className={financeKind === "purchases" ? "active" : ""}
-                onClick={() => {
-                  setFinanceKind("purchases");
-                  setPaymentsPage(1);
-                }}
-              >
-                Coin purchases
-              </button>
-              <button
-                className={financeKind === "subscriptions" ? "active" : ""}
-                onClick={() => {
-                  setFinanceKind("subscriptions");
-                  setPaymentsPage(1);
-                }}
-              >
-                Subscriptions
-              </button>
-            </div>
             <input
               className="field-input"
               value={search}
@@ -2156,7 +2156,7 @@ function AdminSection({ active, notify, users }) {
           </div>
           {financeLoading ? (
             <div className="api-state" role="status">
-              Loading {financeKind}…
+              Loading {displayedFinanceKind}…
             </div>
           ) : financeError ? (
             <div className="api-error" role="alert">
@@ -2171,11 +2171,15 @@ function AdminSection({ active, notify, users }) {
           ) : (
             <DataTable
               headers={
-                financeKind === "subscriptions"
+                displayedFinanceKind === "subscriptions"
                   ? [
                       "User ID",
                       "Subscription ID",
                       "Plan",
+                      "Initial",
+                      "Initial status",
+                      "Mandate",
+                      "Mandate status",
                       "Status",
                       "Premium access",
                       "Current period ends",
@@ -2522,7 +2526,7 @@ function AdminSection({ active, notify, users }) {
           }}
         />
       )}
-      {active === "Payments" && (
+      {["Payments", "Coin purchases", "Subscriptions"].includes(active) && (
         <PaginationBar
           page={paymentsPage}
           pageSize={paymentsPageSize}
