@@ -489,18 +489,7 @@ function App() {
             )}
           </div>
 
-          {active === "Dashboard" &&
-          auth.status === "authenticated" &&
-          !endpointIsConfigured("dashboard") ? (
-            <section className="panel api-page-error">
-              <h2>Dashboard endpoint not available</h2>
-              <p>
-                This Worker currently provides live user, subscription, and
-                coin-purchase APIs. Subscription analytics below use live
-                subscription records.
-              </p>
-            </section>
-          ) : active === "Dashboard" && dashboardError && !dashboardData ? (
+          {active === "Dashboard" && dashboardError && !dashboardData ? (
             <section className="panel api-page-error" role="alert">
               <h2>Dashboard data unavailable</h2>
               <p>{dashboardError}</p>
@@ -520,6 +509,8 @@ function App() {
             </section>
           ) : active === "Dashboard" ? (
             <>
+              {dashboardData && (
+                <>
               <section className="metric-grid" aria-label="Community metrics">
                 <Metric
                   icon="♙"
@@ -936,6 +927,8 @@ function App() {
                   </div>
                 </section>
               </div>
+                </>
+              )}
             </>
           ) : (
             <AdminSection active={active} notify={notify} users={users} />
