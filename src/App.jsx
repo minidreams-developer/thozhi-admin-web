@@ -74,6 +74,22 @@ const manageNav = [
   { label: "Subscriptions", icon: "↻" },
   { label: "Settings", icon: "⚙" },
 ];
+
+const HIDDEN_COIN_PURCHASE_REFERENCES = new Set([
+  "70f708c2e80746759fd527afa5d1200b",
+]);
+
+function isHiddenCoinPurchase(row) {
+  const reference = String(row.payment_reference || row.id || "").trim();
+  const currency = String(row.currency || "INR").trim().toUpperCase();
+  const amountInr = Number(row.amount || 0) / 100;
+
+  return (
+    HIDDEN_COIN_PURCHASE_REFERENCES.has(reference) ||
+    (currency === "INR" && amountInr === 1 && Number(row.coins) === 3000)
+  );
+}
+
 const activities = [
   {
     initials: "PP",
@@ -1288,7 +1304,11 @@ function AdminSection({ active, notify, users }) {
             throw new Error(
               "The Worker returned an unexpected finance response.",
             );
-          setFinanceRows(rows);
+          setFinanceRows(
+            selectedFinanceKind === "subscriptions"
+              ? rows
+              : rows.filter((row) => !isHiddenCoinPurchase(row)),
+          );
         })
         .catch((error) => {
           if (!controller.signal.aborted) setFinanceError(error.message);
@@ -1332,7 +1352,9 @@ function AdminSection({ active, notify, users }) {
       setUserHistory({
         userId: user.user_id,
         subscriptions: subscriptionResult.subscriptions || [],
-        purchases: purchaseResult.purchases || [],
+        purchases: (purchaseResult.purchases || []).filter(
+          (row) => !isHiddenCoinPurchase(row),
+        ),
       });
     } catch (error) {
       setUserHistoryError(error.message);
